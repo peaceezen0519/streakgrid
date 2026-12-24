@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.Clock;
@@ -168,6 +169,13 @@ class StreakgridTest {
         web.perform(htmx(post("http://" + host + ":8080/habits")).param("name", "Spam"))
                 .andExpect(status().isForbidden());
         assertEquals(1, habits.all().size());
+    }
+
+    @Test
+    void otherWebsitesCannotEmbedThePage() throws Exception {
+        web.perform(get("/"))
+                .andExpect(header().string("X-Frame-Options", "DENY"))
+                .andExpect(header().string("Content-Security-Policy", "frame-ancestors 'none'"));
     }
 
     @Test
