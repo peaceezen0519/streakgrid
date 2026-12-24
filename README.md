@@ -1,6 +1,7 @@
 # Streakgrid
 
 [![Tests](https://github.com/peaceezen0519/streakgrid/actions/workflows/ci.yml/badge.svg)](https://github.com/peaceezen0519/streakgrid/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/peaceezen0519/streakgrid)](https://github.com/peaceezen0519/streakgrid/releases/latest)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 A small habit tracker that runs on your own computer. Click a day to mark it as done, and
@@ -15,17 +16,27 @@ do much more. Streakgrid is written from scratch, with Spring Boot and
 
 ## Run
 
-Needs a JDK, version 21 or later. Maven is downloaded by the wrapper.
+Get [streakgrid.jar](https://github.com/peaceezen0519/streakgrid/releases/latest/download/streakgrid.jar)
+from the latest release. It needs Java 21 or later, and nothing else:
 
 ```
-./mvnw package
-java -jar target/streakgrid.jar
+java -jar streakgrid.jar
 ```
 
 Then open <http://localhost:8080>. If that port is taken, add `--server.port=8081`.
 
 Your habits are saved in a folder called `data`, inside the folder you start it from. To
 back them up, stop the program and copy that folder.
+
+## Build it yourself
+
+Needs a JDK, version 21 or later. Maven is downloaded by the wrapper.
+
+```
+./mvnw package
+```
+
+This runs the tests and makes `target/streakgrid.jar`.
 
 ## What it does
 
