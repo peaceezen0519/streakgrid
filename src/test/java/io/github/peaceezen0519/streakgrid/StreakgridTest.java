@@ -152,6 +152,24 @@ class StreakgridTest {
         assertEquals(new Streaks(0, 0), habits.find(id).orElseThrow().streaks());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"localhost", "LOCALHOST", "127.0.0.1"})
+    void answersToLocalNames(String host) throws Exception {
+        web.perform(get("http://" + host + ":8080/")).andExpect(status().isOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"evil.example", "localhost.evil.example", "192.168.0.2"})
+    void doesNotAnswerToOtherNames(String host) throws Exception {
+        add("Read");
+        web.perform(get("http://" + host + ":8080/"))
+                .andExpect(status().isForbidden())
+                .andExpect(content().string(not(containsString("Read"))));
+        web.perform(htmx(post("http://" + host + ":8080/habits")).param("name", "Spam"))
+                .andExpect(status().isForbidden());
+        assertEquals(1, habits.all().size());
+    }
+
     @Test
     void otherWebsitesCannotChangeAnything() throws Exception {
         long id = add("Read");

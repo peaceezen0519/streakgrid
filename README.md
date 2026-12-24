@@ -38,6 +38,8 @@ back them up, stop the program and copy that folder.
 
 - There is no login. That is why it only accepts connections from the same computer. Don't
   change `server.address` unless you put something in front that asks for a password.
+- It only answers to `localhost` and `127.0.0.1`. To use another name, for example with
+  something in front, add `--streakgrid.hosts=habits.example`.
 - Habits are daily. There are no weekly goals or reminders.
 - A habit cannot be renamed.
 
@@ -52,7 +54,8 @@ and puts it into the page, so there is no JavaScript to write.
 - `templates/index.html` has the page and its parts.
 
 Requests that change data need a header that htmx adds. Browsers don't let other websites
-send it, so they cannot change your habits in the background.
+send it, so they cannot change your habits in the background. `WebsiteFilter` stops websites
+that pretend to be Streakgrid by making their name lead to your computer.
 
 ## Licence
 
