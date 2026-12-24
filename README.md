@@ -1,5 +1,8 @@
 # Streakgrid
 
+[![Tests](https://github.com/peaceezen0519/streakgrid/actions/workflows/ci.yml/badge.svg)](https://github.com/peaceezen0519/streakgrid/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+
 A small habit tracker that runs on your own computer. Click a day to mark it as done, and
 see how many days in a row you have managed.
 
