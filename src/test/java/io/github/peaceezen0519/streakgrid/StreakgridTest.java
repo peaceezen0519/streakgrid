@@ -95,24 +95,37 @@ class StreakgridTest {
     void marksADayAndTakesItBack() throws Exception {
         long id = add("Read");
         String address = "/habits/" + id + "/days/2026-03-02";
-        web.perform(htmx(post(address)))
+        web.perform(htmx(post(address + "?done=true")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("hx-post=\"" + address + "\"")))
+                .andExpect(content().string(containsString("hx-post=\"" + address + "?done=false\"")))
                 .andExpect(content().string(containsString("hx-target=\"#habit-" + id + "\"")))
                 .andExpect(content().string(containsString("aria-pressed=\"true\"")))
                 .andExpect(content().string(not(containsString("<form"))));
         assertEquals(new Streaks(1, 1), habits.find(id).orElseThrow().streaks());
 
-        web.perform(htmx(post(address)))
+        web.perform(htmx(post(address + "?done=false")))
+                .andExpect(content().string(containsString("hx-post=\"" + address + "?done=true\"")))
                 .andExpect(content().string(not(containsString("aria-pressed=\"true\""))));
         assertEquals(new Streaks(0, 0), habits.find(id).orElseThrow().streaks());
     }
 
     @Test
+    void markingADayTwiceKeepsIt() throws Exception {
+        long id = add("Read");
+        // As from two tabs that both show the day as open
+        for (int i = 0; i < 2; i++) {
+            web.perform(htmx(post("/habits/" + id + "/days/2026-03-02?done=true")))
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(containsString("aria-pressed=\"true\"")));
+        }
+        assertEquals(new Streaks(1, 1), habits.find(id).orElseThrow().streaks());
+    }
+
+    @Test
     void showsTwoWeeksUntilToday() {
         long id = add("Read");
-        habits.toggle(id, TODAY.minusDays(13));
-        habits.toggle(id, TODAY.minusDays(14));
+        habits.mark(id, TODAY.minusDays(13), true);
+        habits.mark(id, TODAY.minusDays(14), true);
         Habit habit = habits.find(id).orElseThrow();
         assertEquals(14, habit.days().size());
         assertEquals(new Habit.Day(TODAY.minusDays(13), true), habit.days().getFirst());
@@ -124,7 +137,7 @@ class StreakgridTest {
     void habitsAreIndependent() {
         long read = add("Read");
         long run = add("Run");
-        habits.toggle(read, TODAY);
+        habits.mark(read, TODAY, true);
         assertEquals(1, habits.find(read).orElseThrow().streaks().current());
         assertEquals(0, habits.find(run).orElseThrow().streaks().current());
     }
@@ -133,7 +146,7 @@ class StreakgridTest {
     void deletesAHabitWithItsDays() throws Exception {
         long id = add("Read");
         long other = add("Run");
-        habits.toggle(id, TODAY);
+        habits.mark(id, TODAY, true);
         web.perform(htmx(delete("/habits/" + id)))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Read"))))
@@ -145,10 +158,12 @@ class StreakgridTest {
     @Test
     void rejectsWrongDaysAndHabits() throws Exception {
         long id = add("Read");
-        web.perform(htmx(post("/habits/" + id + "/days/2026-03-03")))
+        web.perform(htmx(post("/habits/" + id + "/days/2026-03-03?done=true")))
                 .andExpect(status().isBadRequest());
-        web.perform(htmx(post("/habits/" + id + "/days/today"))).andExpect(status().isBadRequest());
-        web.perform(htmx(post("/habits/" + (id + 1) + "/days/2026-03-02")))
+        web.perform(htmx(post("/habits/" + id + "/days/today?done=true"))).andExpect(status().isBadRequest());
+        web.perform(htmx(post("/habits/" + id + "/days/2026-03-02")))
+                .andExpect(status().isBadRequest());
+        web.perform(htmx(post("/habits/" + (id + 1) + "/days/2026-03-02?done=true")))
                 .andExpect(status().isNotFound());
         assertEquals(new Streaks(0, 0), habits.find(id).orElseThrow().streaks());
     }
@@ -183,7 +198,7 @@ class StreakgridTest {
         long id = add("Read");
         web.perform(post("/habits").param("name", "Spam")).andExpect(status().is4xxClientError());
         web.perform(delete("/habits/" + id)).andExpect(status().is4xxClientError());
-        web.perform(post("/habits/" + id + "/days/2026-03-02"))
+        web.perform(post("/habits/" + id + "/days/2026-03-02?done=true"))
                 .andExpect(status().is4xxClientError());
         assertEquals(1, habits.all().size());
         assertEquals(new Streaks(0, 0), habits.find(id).orElseThrow().streaks());
