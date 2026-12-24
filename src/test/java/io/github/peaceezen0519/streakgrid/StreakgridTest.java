@@ -122,6 +122,14 @@ class StreakgridTest {
     }
 
     @Test
+    void datesAreInEnglishLikeThePage() throws Exception {
+        add("Read");
+        web.perform(get("/").header("Accept-Language", "de"))
+                .andExpect(content().string(containsString("title=\"Monday, 2 March\"")))
+                .andExpect(content().string(containsString("aria-label=\"2 March\"")));
+    }
+
+    @Test
     void showsTwoWeeksUntilToday() {
         long id = add("Read");
         habits.mark(id, TODAY.minusDays(13), true);
