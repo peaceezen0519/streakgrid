@@ -57,11 +57,15 @@ class HabitController {
 
     @HxRequest
     @PostMapping("/habits/{id}/days/{day}")
-    String toggle(@PathVariable long id, @PathVariable LocalDate day, Model model) {
+    String mark(
+            @PathVariable long id,
+            @PathVariable LocalDate day,
+            @RequestParam boolean done,
+            Model model) {
         try {
             model.addAttribute(
                     "habit",
-                    habits.toggle(id, day)
+                    habits.mark(id, day, done)
                             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);

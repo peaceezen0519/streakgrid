@@ -27,7 +27,7 @@
         <div class="days">
           <button type="button" th:each="day : ${habit.days}"
                   th:id="|day-${habit.id}-${day.date}|"
-                  hx:post="@{/habits/{id}/days/{day}(id=${habit.id},day=${day.date})}"
+                  hx:post="@{/habits/{id}/days/{day}(id=${habit.id},day=${day.date},done=${!day.done})}"
                   hx:target="|#habit-${habit.id}|" hx-swap="outerHTML"
                   th:attr="aria-pressed=${day.done},aria-label=${#temporals.format(day.date, 'd MMMM')}"
                   th:title="${#temporals.format(day.date, 'EEEE, d MMMM')}"

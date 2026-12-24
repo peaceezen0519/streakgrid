@@ -66,30 +66,26 @@ class Habits {
     }
 
     /**
-     * Marks a day as done, or takes that back.
+     * Marks a day as done, or takes that back. Nothing changes if the day already is that way.
      *
      * @return the changed habit, or empty if there is none with this id
      * @throws IllegalArgumentException if the day is in the future
      */
     @Transactional
-    public Optional<Habit> toggle(long id, LocalDate day) {
+    public Optional<Habit> mark(long id, LocalDate day, boolean done) {
         if (day.isAfter(LocalDate.now(clock))) {
             throw new IllegalArgumentException("This day is in the future.");
         }
         if (find(id).isEmpty()) {
             return Optional.empty();
         }
-        int removed =
-                database.sql("delete from done where habit_id = ? and on_day = ?")
-                        .param(id)
-                        .param(day)
-                        .update();
-        if (removed == 0) {
-            database.sql("insert into done (habit_id, on_day) values (?, ?)")
-                    .param(id)
-                    .param(day)
-                    .update();
-        }
+        database.sql(
+                        done
+                                ? "merge into done (habit_id, on_day) values (?, ?)"
+                                : "delete from done where habit_id = ? and on_day = ?")
+                .param(id)
+                .param(day)
+                .update();
         return find(id);
     }
 
