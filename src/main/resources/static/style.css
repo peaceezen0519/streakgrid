@@ -1,0 +1,75 @@
+:root {
+  color-scheme: light dark;
+  --text: light-dark(#1d2a24, #e4ece8);
+  --quiet: light-dark(#5b6b63, #9aaba2);
+  --page: light-dark(#f4f7f5, #131a17);
+  --card: light-dark(#ffffff, #1c2521);
+  --line: light-dark(#cfd9d3, #37443d);
+  --done: light-dark(#1f7a4d, #3fae77);
+  --on-done: light-dark(#ffffff, #08130d);
+  --problem: light-dark(#a3271b, #ff9d8f);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main { max-width: 44rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin: 0 0 1.5rem; font-size: 1.5rem; }
+h2 { margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+
+.empty, .streaks { color: var(--quiet); }
+.streaks { margin: 0.75rem 0 0; font-size: 0.875rem; }
+.streaks strong { color: var(--text); }
+
+.habit {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.habit header {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.375rem; }
+@media (min-width: 40rem) { .days { grid-template-columns: repeat(14, 1fr); } }
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+}
+
+button { cursor: pointer; }
+button:hover { border-color: var(--done); }
+:focus-visible { outline: 2px solid var(--done); outline-offset: 2px; }
+
+.days button { height: 2.5rem; padding: 0; font-variant-numeric: tabular-nums; }
+.days button[aria-pressed="true"] {
+  background: var(--done);
+  border-color: var(--done);
+  color: var(--on-done);
+  font-weight: 600;
+}
+
+.delete { padding: 0.125rem 0.5rem; color: var(--quiet); font-size: 0.875rem; }
+
+form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
+form label { flex-basis: 100%; font-weight: 600; }
+form input { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; background: var(--card); }
+form button { padding: 0.5rem 1rem; background: var(--done); border-color: var(--done); color: var(--on-done); }
+#problem { flex-basis: 100%; margin: 0; color: var(--problem); }

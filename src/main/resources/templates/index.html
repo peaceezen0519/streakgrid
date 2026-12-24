@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:hx="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Streakgrid</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" th:href="@{/style.css}">
+  <script th:src="@{/webjars/htmx.org/dist/htmx.min.js}" defer></script>
+</head>
+<body>
+<main>
+  <h1>Streakgrid</h1>
+
+  <section id="list" th:fragment="list">
+    <p class="empty" th:if="${habits.isEmpty()}">No habits yet. Add one that you want to do every day.</p>
+
+    <th:block th:each="habit : ${habits}">
+      <article class="habit" th:fragment="habit" th:id="|habit-${habit.id}|">
+        <header>
+          <h2 th:text="${habit.name}">Read</h2>
+          <button class="delete" type="button"
+                  hx:delete="@{/habits/{id}(id=${habit.id})}" hx-target="#list" hx-swap="outerHTML"
+                  hx-confirm="Delete this habit and all its days?"
+                  th:attr="aria-label=|Delete ${habit.name}|">Delete</button>
+        </header>
+        <div class="days">
+          <button type="button" th:each="day : ${habit.days}"
+                  th:id="|day-${habit.id}-${day.date}|"
+                  hx:post="@{/habits/{id}/days/{day}(id=${habit.id},day=${day.date})}"
+                  hx:target="|#habit-${habit.id}|" hx-swap="outerHTML"
+                  th:attr="aria-pressed=${day.done},aria-label=${#temporals.format(day.date, 'd MMMM')}"
+                  th:title="${#temporals.format(day.date, 'EEEE, d MMMM')}"
+                  th:text="${day.date.dayOfMonth}">1</button>
+        </div>
+        <p class="streaks">
+          Current streak: <strong th:text="${habit.streaks.current}">3</strong>
+          &nbsp; Best: <strong th:text="${habit.streaks.best}">7</strong>
+        </p>
+      </article>
+    </th:block>
+
+    <form hx:post="@{/habits}" hx-target="#list" hx-swap="outerHTML">
+      <label for="name">New habit</label>
+      <input id="name" name="name" th:value="${name}" autocomplete="off"
+             th:attr="aria-describedby=${problem} ? 'problem'">
+      <button type="submit">Add</button>
+      <p id="problem" role="alert" th:if="${problem}" th:text="${problem}">Give the habit a name.</p>
+    </form>
+  </section>
+</main>
+</body>
+</html>
