@@ -1,0 +1,1 @@
+org.springframework.boot.diagnostics.FailureAnalyzer=io.github.peaceezen0519.streakgrid.AlreadyRunningAnalyzer
