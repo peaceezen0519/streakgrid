@@ -2,6 +2,7 @@ package io.github.peaceezen0519.streakgrid;
 
 import io.github.wimdeblauwe.htmx.spring.boot.mvc.HxRequest;
 import java.time.LocalDate;
+import java.util.Optional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +22,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Controller
 class HabitController {
     private static final String LIST = "index :: list";
+    private static final String HABIT = "index :: habit";
 
     private final Habits habits;
 
@@ -56,6 +58,24 @@ class HabitController {
     }
 
     @HxRequest
+    @PostMapping("/habits/{id}/name")
+    String rename(
+            @PathVariable long id, @RequestParam(defaultValue = "") String name, Model model) {
+        Optional<Habit> habit;
+        try {
+            habit = habits.rename(id, name);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("renameProblem", e.getMessage());
+            model.addAttribute("rejectedName", name);
+            habit = habits.find(id);
+        }
+        model.addAttribute(
+                "habit",
+                habit.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND)));
+        return HABIT;
+    }
+
+    @HxRequest
     @PostMapping("/habits/{id}/days/{day}")
     String mark(
             @PathVariable long id,
@@ -70,6 +90,6 @@ class HabitController {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
-        return "index :: habit";
+        return HABIT;
     }
 }

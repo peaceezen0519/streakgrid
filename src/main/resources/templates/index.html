@@ -37,6 +37,19 @@
           Current streak: <strong th:text="${habit.streaks.current}">3</strong>
           &nbsp; Best: <strong th:text="${habit.streaks.best}">7</strong>
         </p>
+        <details class="rename" th:open="${renameProblem != null}">
+          <summary th:attr="aria-label=|Rename ${habit.name}|">Rename</summary>
+          <form hx:post="@{/habits/{id}/name(id=${habit.id})}"
+                hx:target="|#habit-${habit.id}|" hx-swap="outerHTML">
+            <label th:for="|name-${habit.id}|">New name</label>
+            <input th:id="|name-${habit.id}|" name="name" autocomplete="off"
+                   th:value="${renameProblem} ? ${rejectedName} : ${habit.name}"
+                   th:attr="aria-describedby=${renameProblem} ? |problem-${habit.id}|">
+            <button type="submit">Save</button>
+            <p class="problem" role="alert" th:id="|problem-${habit.id}|"
+               th:if="${renameProblem}" th:text="${renameProblem}">Give the habit a name.</p>
+          </form>
+        </details>
       </article>
     </th:block>
 
@@ -45,7 +58,7 @@
       <input id="name" name="name" th:value="${name}" autocomplete="off"
              th:attr="aria-describedby=${problem} ? 'problem'">
       <button type="submit">Add</button>
-      <p id="problem" role="alert" th:if="${problem}" th:text="${problem}">Give the habit a name.</p>
+      <p id="problem" class="problem" role="alert" th:if="${problem}" th:text="${problem}">Give the habit a name.</p>
     </form>
   </section>
 </main>
