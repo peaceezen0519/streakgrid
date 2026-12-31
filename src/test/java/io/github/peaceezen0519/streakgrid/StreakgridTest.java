@@ -100,7 +100,7 @@ class StreakgridTest {
                 .andExpect(content().string(containsString("hx-post=\"" + address + "?done=false\"")))
                 .andExpect(content().string(containsString("hx-target=\"#habit-" + id + "\"")))
                 .andExpect(content().string(containsString("aria-pressed=\"true\"")))
-                .andExpect(content().string(not(containsString("<form"))));
+                .andExpect(content().string(not(containsString("id=\"list\""))));
         assertEquals(new Streaks(1, 1), habits.find(id).orElseThrow().streaks());
 
         web.perform(htmx(post(address + "?done=false")))
@@ -164,6 +164,44 @@ class StreakgridTest {
     }
 
     @Test
+    void renamesAHabitAndKeepsItsDays() throws Exception {
+        long id = add("Raed");
+        long other = add("Run");
+        habits.mark(id, TODAY, true);
+        web.perform(htmx(post("/habits/" + id + "/name")).param("name", "  Read <b> "))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Read &lt;b&gt;</h2>")))
+                .andExpect(content().string(not(containsString("<details class=\"rename\" open"))))
+                .andExpect(content().string(not(containsString("id=\"list\""))));
+        Habit renamed = habits.find(id).orElseThrow();
+        assertEquals("Read <b>", renamed.name());
+        assertEquals(new Streaks(1, 1), renamed.streaks());
+        assertEquals("Run", habits.find(other).orElseThrow().name());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "  ", "1234567890123456789012345678901234567890123456789012345678901"})
+    void explainsWhatIsWrongWithANewName(String name) throws Exception {
+        long id = add("Read");
+        web.perform(htmx(post("/habits/" + id + "/name")).param("name", name))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Read</h2>")))
+                .andExpect(content().string(containsString("<details class=\"rename\" open")))
+                .andExpect(content().string(containsString("role=\"alert\"")))
+                .andExpect(content().string(containsString("value=\"" + name + "\"")));
+        assertEquals("Read", habits.find(id).orElseThrow().name());
+    }
+
+    @Test
+    void cannotRenameAHabitThatIsGone() throws Exception {
+        long id = add("Read");
+        web.perform(htmx(post("/habits/" + (id + 1) + "/name")).param("name", "Run"))
+                .andExpect(status().isNotFound());
+        web.perform(htmx(post("/habits/" + (id + 1) + "/name")).param("name", ""))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     void rejectsWrongDaysAndHabits() throws Exception {
         long id = add("Read");
         web.perform(htmx(post("/habits/" + id + "/days/2026-03-03?done=true")))
@@ -206,9 +244,12 @@ class StreakgridTest {
         long id = add("Read");
         web.perform(post("/habits").param("name", "Spam")).andExpect(status().is4xxClientError());
         web.perform(delete("/habits/" + id)).andExpect(status().is4xxClientError());
+        web.perform(post("/habits/" + id + "/name").param("name", "Spam"))
+                .andExpect(status().is4xxClientError());
         web.perform(post("/habits/" + id + "/days/2026-03-02?done=true"))
                 .andExpect(status().is4xxClientError());
         assertEquals(1, habits.all().size());
+        assertEquals("Read", habits.find(id).orElseThrow().name());
         assertEquals(new Streaks(0, 0), habits.find(id).orElseThrow().streaks());
     }
 }

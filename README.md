@@ -43,6 +43,7 @@ This runs the tests and makes `target/streakgrid.jar`.
 - Shows the last 14 days of each habit.
 - Counts the current streak and the best one. The current streak doesn't break before a day
   is over, so an open today is fine.
+- Renames a habit without losing its days.
 - Works with the keyboard, on small screens, and in light and dark mode.
 
 ## Limits
@@ -52,7 +53,6 @@ This runs the tests and makes `target/streakgrid.jar`.
 - It only answers to `localhost` and `127.0.0.1`. To use another name, for example with
   something in front, add `--streakgrid.hosts=habits.example`.
 - Habits are daily. There are no weekly goals or reminders.
-- A habit cannot be renamed.
 
 ## How it works
 

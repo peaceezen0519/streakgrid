@@ -68,8 +68,12 @@ button:hover { border-color: var(--done); }
 
 .delete { padding: 0.125rem 0.5rem; color: var(--quiet); font-size: 0.875rem; }
 
+.rename { margin-top: 0.5rem; }
+.rename summary { width: fit-content; color: var(--quiet); font-size: 0.875rem; cursor: pointer; }
+.rename form { margin-top: 0.5rem; }
+
 form { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.5rem; }
 form label { flex-basis: 100%; font-weight: 600; }
 form input { flex: 1; min-width: 0; padding: 0.5rem 0.75rem; background: var(--card); }
 form button { padding: 0.5rem 1rem; background: var(--done); border-color: var(--done); color: var(--on-done); }
-#problem { flex-basis: 100%; margin: 0; color: var(--problem); }
+.problem { flex-basis: 100%; margin: 0; color: var(--problem); }

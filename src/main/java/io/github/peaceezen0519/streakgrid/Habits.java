@@ -49,6 +49,25 @@ class Habits {
     /** @throws IllegalArgumentException if the name is blank or too long, with the reason */
     @Transactional
     public void add(String name) {
+        database.sql("insert into habit (name) values (?)").param(checked(name)).update();
+    }
+
+    /**
+     * Changes the name of a habit and keeps its days.
+     *
+     * @return the changed habit, or empty if there is none with this id
+     * @throws IllegalArgumentException if the name is blank or too long, with the reason
+     */
+    @Transactional
+    public Optional<Habit> rename(long id, String name) {
+        database.sql("update habit set name = ? where id = ?")
+                .param(checked(name))
+                .param(id)
+                .update();
+        return find(id);
+    }
+
+    private static String checked(String name) {
         String clean = name.strip();
         if (clean.isEmpty()) {
             throw new IllegalArgumentException("Give the habit a name.");
@@ -57,7 +76,7 @@ class Habits {
             throw new IllegalArgumentException(
                     "The name can have up to " + MAX_NAME_LENGTH + " characters.");
         }
-        database.sql("insert into habit (name) values (?)").param(clean).update();
+        return clean;
     }
 
     @Transactional
